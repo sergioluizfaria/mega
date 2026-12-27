@@ -660,13 +660,13 @@
 
     <header>
         <div class="header-top">
-            <h1 id="app-title">Bolão Lotofácil</h1>
+            <h1 id="app-title">Bolão Mega da Virada</h1>
             <button class="btn-admin" onclick="openAuthModal('general')">⚙️ Admin</button>
         </div>
         <div class="header-stats">
-            <span id="app-subtitle-date">Sorteio: 15/09</span>
-            <span id="app-subtitle-cota">Cota: R$ 50,00</span>
-            <span id="app-prize-total">Prêmio: R$ 300M</span>
+            <span id="app-subtitle-date">Sorteio: 01/01/2027</span>
+            <span id="app-subtitle-cota">Cota: R$ 30,00</span>
+            <span id="app-prize-total">Prêmio: R$ 1.000.000.000,00</span>
         </div>
     </header>
 
@@ -723,7 +723,7 @@
                 <span id="dream-timer">10.0s restantes</span>
             </div>
             <a href="javascript:void(0)" class="dream-receipt-link" id="dream-receipt-link" onclick="openReceiptModal()">
-                🧾 Exibir Recibo Térmico da(s) Cota(s)
+                🧾 Exibir Recibo da(s) Cota(s)
             </a>
         </div>
         <div class="modal-actions">
@@ -880,11 +880,11 @@
     let badgeTimer = null;
 
     let config = JSON.parse(localStorage.getItem(STORAGE_CFG)) || {
-        title: "Bolão Lotofácil",
-        date: "15/09",
-        pix: "andretbonfim@gmail.com",
-        cota: 50.00,
-        prize: 300000000.00,
+        title: "Bolão Mega da Virada",
+        date: "01/01/2027",
+        pix: "31985736091",
+        cota: 30.00,
+        prize: 1000000000.00,
         maxQuotas: 0,
         showBadge: true,
         badgeText: "🎉 Boa Sorte.\nAgora, envia o Pix, né?!"
