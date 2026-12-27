@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Gerenciador de Bolão</title>
+    <style>
+        :root {
+            --bb-blue: #0038a8;
+            --bb-blue-dark: #002776;
+            --bb-yellow: #fcf800;
+            --bb-bg: #f4f6f9;
+            --bb-card: #ffffff;
+            --bb-text: #1a1a1a;
+            --bb-border: #dcdfe6;
+            --bb-green: #2e7d32;
+            --bb-danger: #d32f2f;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--bb-bg);
+            color: var(--bb-text);
+            margin: 0;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            background: var(--bb-card);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid var(--bb-border);
+        }
+
+        header {
+            background-color: var(--bb-blue);
+            color: white;
+            padding: 10px 12px;
+            border-bottom: 3px solid var(--bb-yellow);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-admin {
+            background: var(--bb-yellow);
+            color: var(--bb-blue-dark);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #d1e0ff;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 5px 8px;
+            border-radius: 4px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .app-body { padding: 12px; }
+
+        .add-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .add-form input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid var(--bb-border);
+            border-radius: 4px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .add-form button {
+            background-color: var(--bb-yellow);
+            color: var(--bb-blue-dark);
+            border: none;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .pix-box {
+            background-color: #fffde6;
+            border: 1px dashed #d1c000;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            gap: 8px;
+        }
+
+        .pix-box > div {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pix-key { font-weight: bold; color: var(--bb-blue); }
+
+        .btn-copy {
+            background: var(--bb-blue);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--bb-blue-dark);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .consolidated-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            border: 1px solid var(--bb-border);
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .consolidated-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            gap: 8px;
+        }
+
+        .consolidated-item:last-child { border-bottom: none; }
+
+        .consolidated-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .name-dream-link {
+            color: var(--bb-blue-dark);
+            text-decoration: underline;
+            text-decoration-color: rgba(0, 56, 168, 0.35);
+            text-underline-offset: 2px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .name-dream-link:hover {
+            color: var(--bb-blue);
+            text-decoration-color: var(--bb-blue);
+        }
+
+        .consolidated-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .pg-badge {
+            background: #e8f5e9;
+            color: var(--bb-green);
+            border: 1px solid #a5d6a7;
+            font-weight: 800;
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .quota-pill {
+            background: #e8eefc;
+            color: var(--bb-blue-dark);
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .list-footer {
+            background: #f0f4fc;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .footer-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .footer-avg-row {
+            text-align: center;
+            border-top: 1px solid #dce4f5;
+            padding-top: 8px;
+            color: var(--bb-blue);
+            font-size: 13px;
+        }
+
+        .fun-badge-popup {
+            position: fixed;
+            top: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeeba;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 3000;
+            display: none;
+            max-width: calc(100vw - 24px);
+            white-space: pre-line;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 8px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 14px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            border-top: 4px solid var(--bb-blue);
+        }
+
+        .modal-content.admin-wide { max-width: 780px; }
+        .modal-content.dream-modal {
+            max-width: 560px;
+            background: #090d1a;
+            color: #fff;
+            border-top-color: var(--bb-yellow);
+        }
+
+        .modal-header {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--bb-blue);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dream-modal .modal-header { color: var(--bb-yellow); }
+
+        .btn-close-red {
+            background: var(--bb-danger);
+            color: #fff;
+            border: 2px solid #ff8a80;
+            border-radius: 6px;
+            width: 34px;
+            height: 34px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-close-red:hover { background: #b71c1c; }
+
+        .modal-body {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-body label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #555;
+            margin-top: 8px;
+        }
+
+        .modal-body input[type="text"],
+        .modal-body input[type="password"],
+        .modal-body textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--bb-border);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background-color: var(--bb-blue); color: white; }
+        .btn-secondary { background-color: #e0e0e0; color: #333; }
+        .btn-danger { background-color: var(--bb-danger); color: white; }
+        .btn-print { background-color: #2e7d32; color: white; }
+        .btn-warning { background-color: var(--bb-yellow); color: var(--bb-blue-dark); }
+
+        .dream-stage {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(252, 248, 0, 0.35);
+            background: #050812;
+        }
+
+        #dream-canvas {
+            display: block;
+            width: 100%;
+            height: 290px;
+        }
+
+        .dream-progress-wrap {
+            height: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            width: 100%;
+        }
+
+        #dream-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--bb-yellow), #22c55e);
+            transition: width 0.08s linear;
+        }
+
+        .dream-end-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .dream-end-overlay.show { display: flex; }
+
+        .dream-end-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--bb-yellow);
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 18px rgba(252, 248, 0, 0.45);
+        }
+
+        .dream-end-sub {
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        .dream-receipt-link {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #fffde6;
+            color: #5c4900;
+            border: 1px dashed #b89f00;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .dream-receipt-link.visible { display: block; }
+
+        .dream-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            gap: 8px;
+        }
+
+        .thermal-receipt {
+            background: #fff59d;
+            color: #222;
+            font-family: "Courier New", Courier, monospace;
+            padding: 16px 14px;
+            border-radius: 4px;
+            border: 1px solid #e6d65c;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .thermal-center { text-align: center; }
+        .thermal-divider {
+            border-top: 1px dashed #555;
+            margin: 10px 0;
+        }
+        .thermal-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 4px 0;
+        }
+        .thermal-title {
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-badges-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .admin-badge-tab {
+            border: 1px solid var(--bb-border);
+            background: #f1f5f9;
+            color: var(--bb-blue-dark);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .admin-badge-tab.active {
+            background: var(--bb-blue);
+            color: #fff;
+            border-color: var(--bb-blue);
+        }
+
+        .admin-badge-panel {
+            display: none;
+            border: 1px solid var(--bb-border);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fafbfe;
+            margin-bottom: 12px;
+        }
+
+        .admin-badge-panel.active { display: block; }
+
+        .admin-add-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .admin-add-row input[type="text"] {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .admin-crud-wrap {
+            border: 1px solid var(--bb-border);
+            border-radius: 6px;
+            overflow-x: auto;
+            background: #fff;
+        }
+
+        .admin-crud-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            min-width: 100%;
+            width: max-content;
+        }
+
+        .admin-crud-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 9px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        .admin-crud-item:hover { background: #eef4ff; }
+        .admin-crud-item:last-child { border-bottom: none; }
+
+        .admin-item-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 180px;
+        }
+
+        .admin-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badge {
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .status-paid {
+            background-color: #e8f5e9;
+            color: var(--bb-green);
+            border: 1px solid #a5d6a7;
+        }
+
+        .status-pending {
+            background-color: #ffebee;
+            color: var(--bb-danger);
+            border: 1px solid #ffcdd2;
+        }
+
+        .consolidated-output {
+            background: #f8fafc;
+            border: 1px solid var(--bb-border);
+            border-radius: 6px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="fun-badge-popup" id="badge-popup">🎉 Boa Sorte. Agora, envia o Pix, né?!</div>
+
+    <header>
+        <div class="header-top">
+            <h1 id="app-title">Bolão Lotofácil</h1>
+            <button class="btn-admin" onclick="openAuthModal('general')">⚙️ Admin</button>
+        </div>
+        <div class="header-stats">
+            <span id="app-subtitle-date">Sorteio: 15/09</span>
+            <span id="app-subtitle-cota">Cota: R$ 50,00</span>
+            <span id="app-prize-total">Prêmio: R$ 300M</span>
+        </div>
+    </header>
+
+    <div class="app-body">
+        <form class="add-form" id="participant-form">
+            <input type="text" id="new-name" placeholder="Nome (1 cota)..." required autofocus>
+            <button type="submit">Incluir</button>
+        </form>
+
+        <div class="pix-box">
+            <div>PIX: <span class="pix-key" id="pix-key-text">andretbonfim@gmail.com</span></div>
+            <button class="btn-copy" id="btn-copy-pix" onclick="copyPix()">Copiar</button>
+        </div>
+
+        <div class="section-label">
+            <span>Lista de Cotas (A–Z • clique no nome)</span>
+            <span id="distinct-names-count">0 nomes</span>
+        </div>
+        <ul class="consolidated-list" id="consolidated-list"></ul>
+
+        <div class="list-footer">
+            <div class="footer-top-row">
+                <div id="total-participants-count">Total de Cotas: 0</div>
+                <div>Pagos: <strong style="color:var(--bb-green);" id="paid-quotas-count">0</strong></div>
+                <div>Arrecadado: <span style="color:var(--bb-green); font-weight:bold;" id="total-paid-value">R$ 0,00</span></div>
+            </div>
+            <div class="footer-avg-row">
+                Prêmio Estimado por Cota: <span id="avg-prize-value">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP VÍDEO DE SONHOS (10s - FECHA SOMENTE NO X VERMELHO) -->
+<div class="modal-overlay" id="dream-modal">
+    <div class="modal-content dream-modal">
+        <div class="modal-header">
+            <span id="dream-title">✨ Sonho do Bolão</span>
+            <button type="button" class="btn-close-red" title="Fechar" onclick="closeDreamModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="dream-stage">
+                <canvas id="dream-canvas" width="520" height="290"></canvas>
+                <div class="dream-progress-wrap">
+                    <div id="dream-progress-bar"></div>
+                </div>
+                <div class="dream-end-overlay" id="dream-end-overlay">
+                    <div class="dream-end-title">Sonhar é bom.</div>
+                    <div class="dream-end-sub">continue sonhando...</div>
+                </div>
+            </div>
+            <div class="dream-meta">
+                <span id="dream-music-status">🎵 Beat: ON</span>
+                <span id="dream-timer">10.0s restantes</span>
+            </div>
+            <a href="javascript:void(0)" class="dream-receipt-link" id="dream-receipt-link" onclick="openReceiptModal()">
+                🧾 Exibir Recibo Térmico da(s) Cota(s)
+            </a>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="btn-toggle-music" onclick="toggleDreamMusic()">🔊 Som</button>
+            <button type="button" class="btn btn-warning" onclick="startDreamVideo()">▶ Repetir 10s</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP RECIBO TÉRMICO AMARELO -->
+<div class="modal-overlay" id="receipt-modal" onclick="if(event.target===this) closeModal('receipt-modal')">
+    <div class="modal-content" style="max-width:360px; border-top-color:#d1c000;">
+        <div class="modal-header">
+            <span>Recibo Térmico</span>
+            <button type="button" class="btn-close-red" title="Fechar" onclick="closeModal('receipt-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="thermal-receipt" id="thermal-receipt-content"></div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-print" onclick="printThermalReceipt()">🖨️ Imprimir Recibo</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal('receipt-modal')">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP 1: AUTH ADMIN -->
+<div class="modal-overlay" id="auth-modal">
+    <div class="modal-content">
+        <div class="modal-header">Acesso Restrito / Admin</div>
+        <div class="modal-body">
+            <label>Digite a Senha do Administrador:</label>
+            <input type="password" id="admin-password" placeholder="Senha: 12345">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('auth-modal')">Cancelar</button>
+            <button class="btn btn-primary" onclick="verifyPassword()">Acessar</button>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP 2: PAINEL ADMIN (BADGES + LISTA CLICÁVEL A–Z) -->
+<div class="modal-overlay" id="admin-panel-modal">
+    <div class="modal-content admin-wide">
+        <div class="modal-header">
+            <span>Painel Admin</span>
+            <button type="button" class="btn-close-red" onclick="closeModal('admin-panel-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="admin-badges-bar" role="tablist">
+                <button type="button" class="admin-badge-tab active" data-tab="tab-geral" onclick="switchAdminTab('tab-geral')">🏷️ Geral</button>
+                <button type="button" class="admin-badge-tab" data-tab="tab-pix" onclick="switchAdminTab('tab-pix')">💰 PIX & Valores</button>
+                <button type="button" class="admin-badge-tab" data-tab="tab-badge" onclick="switchAdminTab('tab-badge')">🎉 Badge</button>
+                <button type="button" class="admin-badge-tab" data-tab="tab-acoes" onclick="switchAdminTab('tab-acoes')">⚡ Massa & PDF</button>
+            </div>
+
+            <div class="admin-badge-panel active" id="tab-geral">
+                <label>Título do Bolão:</label>
+                <input type="text" id="cfg-title">
+                <label>Data do Sorteio:</label>
+                <input type="text" id="cfg-date">
+                <button class="btn btn-primary" style="width:100%; margin-top:10px; padding:8px;" onclick="saveConfig()">Salvar Geral</button>
+            </div>
+
+            <div class="admin-badge-panel" id="tab-pix">
+                <label>Chave PIX:</label>
+                <input type="text" id="cfg-pix">
+                <label>Valor da Cota (R$):</label>
+                <input type="text" id="cfg-cota" oninput="applyCurrencyMask(this)">
+                <label>Prêmio Estimado (R$):</label>
+                <input type="text" id="cfg-prize" oninput="applyCurrencyMask(this)">
+                <button class="btn btn-primary" style="width:100%; margin-top:10px; padding:8px;" onclick="saveConfig()">Salvar PIX & Valores</button>
+            </div>
+
+            <div class="admin-badge-panel" id="tab-badge">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                    <input type="checkbox" id="cfg-badge-enable" style="width:18px; height:18px;">
+                    Exibir Badge ao incluir apostador
+                </label>
+                <label>Texto do Badge:</label>
+                <textarea id="cfg-badge-text" rows="3"></textarea>
+                <button class="btn btn-primary" style="width:100%; margin-top:10px; padding:8px;" onclick="saveConfig()">Salvar Badge</button>
+            </div>
+
+            <div class="admin-badge-panel" id="tab-acoes">
+                <div class="admin-toolbar">
+                    <button class="btn btn-warning" onclick="generateConsolidatedPreview()">📋 Lista Consolidada</button>
+                    <button class="btn btn-print" onclick="printPDF(false)">🖨️ PDF Individual</button>
+                    <button class="btn btn-print" onclick="printPDF(true)">🖨️ PDF Consolidado</button>
+                </div>
+                <div id="consolidated-preview-box" style="display:none; margin-bottom:8px;">
+                    <div class="section-label">
+                        <span>Prévia Consolidada</span>
+                        <button class="btn btn-secondary" onclick="copyConsolidatedPreview()">Copiar</button>
+                    </div>
+                    <div class="consolidated-output" id="consolidated-output"></div>
+                </div>
+                <div class="admin-toolbar">
+                    <button class="btn btn-secondary" onclick="markSelectedAsPaid()">Flag = PAGO</button>
+                    <button class="btn btn-secondary" onclick="markAllAsPaid()">Todos = PAGO</button>
+                    <button class="btn btn-danger" onclick="deleteSelectedParticipants()">Excluir Flag</button>
+                    <button class="btn btn-danger" onclick="deleteAllParticipants()">Excluir Todos</button>
+                </div>
+            </div>
+
+            <div class="section-label" style="margin-top:4px;">
+                <span>Editar Cotas (A–Z • clique na linha para editar)</span>
+                <span id="admin-total-rows">0 cotas</span>
+            </div>
+
+            <div class="admin-add-row">
+                <input type="text" id="admin-new-name" placeholder="Novo nome (1 cota)...">
+                <label style="display:flex; align-items:center; gap:4px; margin:0; font-size:12px;">
+                    <input type="checkbox" id="admin-new-paid" checked> Pago
+                </label>
+                <button class="btn btn-primary" onclick="adminCreateParticipant()">+ Add</button>
+            </div>
+
+            <div class="admin-crud-wrap">
+                <ul class="admin-crud-list" id="admin-crud-list"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP 3: EDITAR CADASTRO INDIVIDUAL -->
+<div class="modal-overlay" id="edit-modal">
+    <div class="modal-content">
+        <div class="modal-header" id="edit-modal-title">Editar Cadastro</div>
+        <div class="modal-body">
+            <label>Nome do Apostador:</label>
+            <input type="text" id="edit-name-input">
+            <label style="display:flex; align-items:center; gap:8px; margin:12px 0; cursor:pointer; font-size:14px;">
+                <input type="checkbox" id="edit-paid-checkbox" style="width:20px; height:20px;">
+                Marcar como PAGO
+            </label>
+        </div>
+        <div class="modal-actions" style="justify-content: space-between;">
+            <button class="btn btn-danger" onclick="deleteCurrentParticipant()">Excluir</button>
+            <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary" onclick="closeModal('edit-modal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEditParticipant()">Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_PASS = "12345";
+    const STORAGE_CFG = "bolao_bb_config_v5";
+    const STORAGE_DATA = "bolao_bb_participants_v5";
+    let badgeTimer = null;
+
+    let config = JSON.parse(localStorage.getItem(STORAGE_CFG)) || {
+        title: "Bolão Lotofácil",
+        date: "15/09",
+        pix: "andretbonfim@gmail.com",
+        cota: 50.00,
+        prize: 300000000.00,
+        showBadge: true,
+        badgeText: "🎉 Boa Sorte.\nAgora, envia o Pix, né?!"
+    };
+
+    const initialParticipants = [
+        { name: "Simone", paid: true },
+        { name: "Debora Regina", paid: true },
+        { name: "Nelton", paid: true },
+        { name: "Aline", paid: true },
+        { name: "Allex", paid: true }, { name: "Allex", paid: true },
+        { name: "Carlinhos", paid: true },
+        { name: "Ramon", paid: true },
+        { name: "Bruno Zé", paid: true },
+        { name: "Leo", paid: true },
+        { name: "Daniel", paid: true },
+        { name: "Alan", paid: true },
+        { name: "Jorge Eduardo", paid: true },
+        { name: "Gisele", paid: true }, { name: "Gisele", paid: true }, { name: "Gisele", paid: true },
+        { name: "José Geraldo", paid: true },
+        { name: "Igoor", paid: true },
+        { name: "Flávia Rejane", paid: true },
+        { name: "Jacqueline", paid: true },
+        { name: "Jader", paid: true }, { name: "Jader", paid: true },
+        { name: "Omar", paid: false },
+        { name: "Eli", paid: true },
+        { name: "Fabio", paid: true },
+        { name: "Karem", paid: true },
+        { name: "Sérgio", paid: true },
+        { name: "Márcia Cristina", paid: true },
+        { name: "Guilherme", paid: true },
+        { name: "Helbert", paid: true },
+        { name: "Fabiane", paid: true },
+        { name: "Diego", paid: true },
+        { name: "Tatiana", paid: true },
+        { name: "Marcela", paid: true },
+        { name: "Edeiles", paid: true },
+        { name: "Flaviana", paid: true },
+        { name: "André", paid: true }, { name: "André", paid: true },
+        { name: "Tales", paid: true },
+        { name: "Kátia Cilene", paid: false }, { name: "Kátia Cilene", paid: false },
+        { name: "Alisson", paid: false },
+        { name: "Simone(Nelton)", paid: true }
+    ];
+
+    let participants = JSON.parse(localStorage.getItem(STORAGE_DATA)) || initialParticipants;
+    let selectedIndex = null;
+    let pendingAction = null;
+
+    // --- MÚSICA DE FUNDO AGITADA (Web Audio API - Synth + Kick + Hi-Hat) ---
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicEnabled = true;
+    let stepIndex = 0;
+
+    const leadPattern = [
+        523.25, 659.25, 783.99, 1046.50,
+        783.99, 1046.50, 1174.66, 1318.51,
+        880.00, 1046.50, 1318.51, 1567.98,
+        1174.66, 1046.50, 880.00, 783.99
+    ];
+    const bassPattern = [
+        130.81, 130.81, 196.00, 130.81,
+        164.81, 164.81, 196.00, 164.81,
+        110.00, 110.00, 164.81, 110.00,
+        146.83, 146.83, 196.00, 146.83
+    ];
+
+    function playKick(ctx, now) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+    }
+
+    function playHiHat(ctx, now, open = false) {
+        const bufferSize = Math.floor(ctx.sampleRate * (open ? 0.09 : 0.035));
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 7200;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(open ? 0.04 : 0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + (open ? 0.085 : 0.03));
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+    }
+
+    function ctxFilter(ctx, freq) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = freq;
+        return filter;
+    }
+
+    function playMusicNote() {
+        if (!musicEnabled) return;
+        try {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            const i = stepIndex % 16;
+            stepIndex++;
+
+            if (i % 4 === 0) playKick(audioCtx, now);
+            playHiHat(audioCtx, now, i % 4 === 2);
+
+            const bassOsc = audioCtx.createOscillator();
+            const bassGain = audioCtx.createGain();
+            bassOsc.type = 'sawtooth';
+            bassOsc.frequency.setValueAtTime(bassPattern[i], now);
+
+            const bassFilter = ctxFilter(audioCtx, 650);
+            bassGain.gain.setValueAtTime(0.045, now);
+            bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            bassOsc.connect(bassFilter);
+            bassFilter.connect(bassGain);
+            bassGain.connect(audioCtx.destination);
+            bassOsc.start(now);
+            bassOsc.stop(now + 0.17);
+
+            const leadOsc = audioCtx.createOscillator();
+            const leadGain = audioCtx.createGain();
+            leadOsc.type = 'square';
+            leadOsc.frequency.setValueAtTime(leadPattern[i], now);
+            leadGain.gain.setValueAtTime(0.022, now);
+            leadGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+            leadOsc.connect(leadGain);
+            leadGain.connect(audioCtx.destination);
+            leadOsc.start(now);
+            leadOsc.stop(now + 0.15);
+        } catch (e) {}
+    }
+
+    function startDreamMusic() {
+        stopDreamMusic();
+        if (!musicEnabled) return;
+        stepIndex = 0;
+        playMusicNote();
+        musicInterval = setInterval(playMusicNote, 185);
+    }
+
+    function stopDreamMusic() {
+        if (musicInterval) {
+            clearInterval(musicInterval);
+            musicInterval = null;
+        }
+    }
+
+    function toggleDreamMusic() {
+        musicEnabled = !musicEnabled;
+        document.getElementById('btn-toggle-music').textContent = musicEnabled ? '🔊 Som' : '🔇 Mudo';
+        document.getElementById('dream-music-status').textContent = musicEnabled ? '🎵 Beat: ON' : '🎵 Beat: OFF';
+        if (musicEnabled && dreamRafId) startDreamMusic();
+        else stopDreamMusic();
+    }
+
+    // --- VÍDEO DE SONHOS (10s EM CANVAS, SEM LEGENDAS DE CENA) ---
+    const DREAM_DURATION = 10000;
+    let dreamRafId = null;
+    let dreamStartTime = 0;
+    let dreamCurrentName = "";
+    let dreamQuotasCount = 1;
+    let dreamAvgPrize = 0;
+    let cashParticles = [];
+    let luxuryProps = [];
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function getUserPrizeInfo(name) {
+        const totalQuotas = participants.length;
+        const userQuotas = participants.filter(p => p.name === name).length;
+        const perQuota = totalQuotas > 0 ? (config.prize / totalQuotas) : 0;
+        const avgPrize = userQuotas * perQuota;
+        return { quotas: userQuotas, avgPrize };
+    }
+
+    function openDreamModal(name) {
+        dreamCurrentName = name;
+        const info = getUserPrizeInfo(name);
+        dreamQuotasCount = info.quotas;
+        dreamAvgPrize = info.avgPrize;
+        document.getElementById('dream-title').textContent = `✨ Sonho de ${name}`;
+        document.getElementById('dream-modal').style.display = 'flex';
+        startDreamVideo();
+    }
+
+    function closeDreamModal() {
+        if (dreamRafId) cancelAnimationFrame(dreamRafId);
+        dreamRafId = null;
+        stopDreamMusic();
+        document.getElementById('dream-modal').style.display = 'none';
+    }
+
+    function startDreamVideo() {
+        if (dreamRafId) cancelAnimationFrame(dreamRafId);
+        document.getElementById('dream-end-overlay').classList.remove('show');
+        document.getElementById('dream-receipt-link').classList.remove('visible');
+        document.getElementById('dream-progress-bar').style.width = '0%';
+        dreamStartTime = performance.now();
+
+        cashParticles = Array.from({ length: 30 }, (_, i) => ({
+            x: (i * 43) % 520,
+            y: -Math.random() * 290,
+            speedY: 1.5 + Math.random() * 2.2,
+            sway: Math.random() * Math.PI * 2
+        }));
+
+        const icons = ['🏎️', '🛥️', '🚁', '✈️', '🏰', '💎', '👑', '🍾', '🥂', '⌚', '🌴', '🏝️', '🎰', '💃', '🕺', '🎉'];
+        luxuryProps = Array.from({ length: 18 }, (_, i) => ({
+            icon: icons[i % icons.length],
+            x: 35 + ((i * 79) % 460),
+            y: 45 + ((i * 53) % 190),
+            speedX: (i % 2 === 0 ? 1 : -1) * (0.6 + (i % 4) * 0.35),
+            phase: i * 0.9,
+            size: 28 + (i % 3) * 10
+        }));
+
+        startDreamMusic();
+        dreamRafId = requestAnimationFrame(renderDreamFrame);
+    }
+
+    function renderDreamFrame(now) {
+        const elapsed = now - dreamStartTime;
+        const progress = Math.min(elapsed / DREAM_DURATION, 1);
+        const remaining = Math.max((DREAM_DURATION - elapsed) / 1000, 0);
+
+        document.getElementById('dream-progress-bar').style.width = `${(progress * 100).toFixed(1)}%`;
+        document.getElementById('dream-timer').textContent = `${remaining.toFixed(1)}s restantes`;
+
+        const canvas = document.getElementById('dream-canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = elapsed / 1000;
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#090d1e');
+        grad.addColorStop(0.5, '#4c1d95');
+        grad.addColorStop(1, '#a16207');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 6; i++) {
+            const bx = ((i * 110 + t * 90) % (w + 120)) - 60;
+            const by = 50 + Math.sin(t * 3.0 + i) * 24;
+            const spot = ctx.createRadialGradient(bx, by, 4, bx, by, 72);
+            spot.addColorStop(0, i % 2 === 0 ? 'rgba(252,248,0,0.45)' : 'rgba(56,189,248,0.4)');
+            spot.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = spot;
+            ctx.beginPath();
+            ctx.arc(bx, by, 72, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        luxuryProps.forEach(item => {
+            item.x += item.speedX;
+            if (item.x > w + 35) item.x = -35;
+            if (item.x < -35) item.x = w + 35;
+            const yOffset = Math.sin(t * 4.5 + item.phase) * 14;
+            ctx.font = `${item.size}px Arial`;
+            ctx.fillText(item.icon, item.x, item.y + yOffset);
+        });
+
+        const bounce = Math.sin(t * 10) * 10;
+        ctx.font = '56px Arial';
+        ctx.fillText('🕺', 180, 195 + bounce);
+        ctx.fillText('💃', 270, 195 - bounce);
+
+        ctx.font = 'bold 13px Arial';
+        cashParticles.forEach(p => {
+            p.y += p.speedY;
+            p.x += Math.sin(t * 3.8 + p.sway) * 1.4;
+            if (p.y > h + 20) {
+                p.y = -20;
+                p.x = Math.random() * w;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(Math.sin(t * 5.0 + p.sway) * 0.45);
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(-13, -6, 26, 12);
+            ctx.strokeStyle = '#bbf7d0';
+            ctx.strokeRect(-13, -6, 26, 12);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText('R$', -9, 4);
+            ctx.restore();
+        });
+
+        // Valor médio estimado em letras grandes e em movimento agitado
+        const prizeText = formatCurrency(dreamAvgPrize);
+        const quotaLabel = `${dreamQuotasCount} ${dreamQuotasCount === 1 ? 'cota' : 'cotas'}`;
+        const shakeX = Math.sin(t * 28) * 7 + Math.cos(t * 19) * 3;
+        const shakeY = Math.cos(t * 24) * 6;
+        const pulseScale = 1 + Math.sin(t * 14) * 0.08;
+
+        ctx.save();
+        ctx.translate(w / 2 + shakeX, 74 + shakeY);
+        ctx.rotate(Math.sin(t * 16) * 0.045);
+        ctx.scale(pulseScale, pulseScale);
+
+        ctx.textAlign = 'center';
+        ctx.font = '900 38px "Segoe UI", Arial, sans-serif';
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = 'rgba(9, 13, 30, 0.95)';
+        ctx.strokeText(prizeText, 0, 0);
+        ctx.fillStyle = '#fcf800';
+        ctx.fillText(prizeText, 0, 0);
+
+        ctx.font = '800 15px "Segoe UI", Arial, sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeText(`MÉDIA (${quotaLabel})`, 0, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`MÉDIA (${quotaLabel})`, 0, 24);
+        ctx.restore();
+
+        if (elapsed >= DREAM_DURATION) {
+            dreamRafId = null;
+            stopDreamMusic();
+            document.getElementById('dream-timer').textContent = '0.0s restantes';
+            document.getElementById('dream-end-overlay').classList.add('show');
+            document.getElementById('dream-receipt-link').classList.add('visible');
+            return;
+        }
+
+        dreamRafId = requestAnimationFrame(renderDreamFrame);
+    }
+
+    function openReceiptModal() {
+        const userEntries = participants.filter(p => p.name === dreamCurrentName);
+        const quotas = userEntries.length || 1;
+        const paidQuotas = userEntries.filter(p => p.paid).length;
+        const totalValue = quotas * config.cota;
+        const paidValue = paidQuotas * config.cota;
+        const avgPrize = getUserPrizeInfo(dreamCurrentName).avgPrize;
+        const statusText = paidQuotas === quotas && quotas > 0 ? 'PAGO' : (paidQuotas > 0 ? 'PARCIAL' : 'PENDENTE');
+        const nowStr = new Date().toLocaleString('pt-BR');
+
+        document.getElementById('thermal-receipt-content').innerHTML = `
+            <div class="thermal-center">
+                <div class="thermal-title">${escapeHtml(config.title.toUpperCase())}</div>
+                <div>COMPROVANTE / RECIBO TÉRMICO</div>
+                <div>${escapeHtml(nowStr)}</div>
+            </div>
+            <div class="thermal-divider"></div>
+            <div class="thermal-row"><span>APOSTADOR:</span><strong>${escapeHtml(dreamCurrentName)}</strong></div>
+            <div class="thermal-row"><span>SORTEIO:</span><span>${escapeHtml(config.date)}</span></div>
+            <div class="thermal-row"><span>QTD. COTAS:</span><span>${quotas}</span></div>
+            <div class="thermal-row"><span>VALOR COTA:</span><span>${formatCurrency(config.cota)}</span></div>
+            <div class="thermal-divider"></div>
+            <div class="thermal-row"><span>DESCRIÇÃO:</span><span>Participação em bolão</span></div>
+            <div class="thermal-row"><span>STATUS:</span><strong>${statusText} (${paidQuotas}/${quotas})</strong></div>
+            <div class="thermal-row"><span>VALOR PAGO:</span><strong>${formatCurrency(paidValue)}</strong></div>
+            <div class="thermal-row"><span>TOTAL COTAS:</span><span>${formatCurrency(totalValue)}</span></div>
+            <div class="thermal-row"><span>MÉDIA PRÊMIO:</span><strong>${formatCurrency(avgPrize)}</strong></div>
+            <div class="thermal-divider"></div>
+            <div class="thermal-center">PIX: ${escapeHtml(config.pix)}<br>OBRIGADO E BOA SORTE!</div>
+        `;
+        document.getElementById('receipt-modal').style.display = 'flex';
+    }
+
+    function printThermalReceipt() {
+        const content = document.getElementById('thermal-receipt-content').innerHTML;
+        const win = window.open('', '_blank', 'width=380,height=600');
+        win.document.write(`
+            <!DOCTYPE html>
+            <html lang="pt-BR">
+            <head>
+                <meta charset="UTF-8">
+                <title>Recibo Térmico</title>
+                <style>
+                    body { margin: 0; padding: 12px; background: #fff; display: flex; justify-content: center; }
+                    .thermal-receipt {
+                        width: 58mm;
+                        background: #fff59d;
+                        color: #222;
+                        font-family: "Courier New", Courier, monospace;
+                        padding: 12px 10px;
+                        border: 1px solid #d4c44a;
+                        font-size: 11px;
+                        line-height: 1.4;
+                    }
+                    .thermal-center { text-align: center; }
+                    .thermal-divider { border-top: 1px dashed #555; margin: 8px 0; }
+                    .thermal-row { display: flex; justify-content: space-between; gap: 6px; margin: 3px 0; }
+                    .thermal-title { font-size: 13px; font-weight: 900; }
+                </style>
+            </head>
+            <body>
+                <div class="thermal-receipt">${content}</div>
+                <script>window.onload = function() { window.print(); }<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    const nameInputElement = document.getElementById('new-name');
+
+    function focusNameInput() {
+        setTimeout(() => nameInputElement.focus(), 100);
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_DATA, JSON.stringify(participants));
+    }
+
+    function saveConfigData() {
+        localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+    }
+
+    function formatCurrency(val) {
+        return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function applyCurrencyMask(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (!value) { input.value = ''; return; }
+        value = (parseFloat(value) / 100).toFixed(2);
+        input.value = parseFloat(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseCurrencyValue(str) {
+        if (!str) return 0;
+        return parseFloat(str.toString().replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    function getConsolidatedList() {
+        const map = new Map();
+        participants.forEach(p => {
+            const key = p.name;
+            if (!map.has(key)) map.set(key, { name: key, quotas: 0, paidQuotas: 0 });
+            const entry = map.get(key);
+            entry.quotas += 1;
+            if (p.paid) entry.paidQuotas += 1;
+        });
+        return Array.from(map.values()).sort((a, b) =>
+            a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' })
+        );
+    }
+
+    function copyPix() {
+        const textToCopy = config.pix;
+        const btn = document.getElementById('btn-copy-pix');
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(textToCopy).then(() => showCopiedFeedback(btn)).catch(() => fallbackCopy(textToCopy, btn));
+        } else {
+            fallbackCopy(textToCopy, btn);
+        }
+    }
+
+    function fallbackCopy(text, btn) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-999999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); showCopiedFeedback(btn); } catch (e) { alert('Erro ao copiar PIX.'); }
+        document.body.removeChild(ta);
+    }
+
+    function showCopiedFeedback(btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copiado!';
+        btn.style.backgroundColor = 'var(--bb-green)';
+        setTimeout(() => { btn.textContent = orig; btn.style.backgroundColor = 'var(--bb-blue)'; }, 1500);
+    }
+
+    function updateConfigDisplay() {
+        document.getElementById('app-title').textContent = config.title;
+        document.getElementById('app-subtitle-date').textContent = `Sorteio: ${config.date}`;
+        document.getElementById('app-subtitle-cota').textContent = `Cota: ${formatCurrency(config.cota)}`;
+        document.getElementById('app-prize-total').textContent = `Prêmio: ${formatCurrency(config.prize)}`;
+        document.getElementById('pix-key-text').textContent = config.pix;
+    }
+
+    function renderConsolidatedList() {
+        const listEl = document.getElementById('consolidated-list');
+        const consolidated = getConsolidatedList();
+        listEl.innerHTML = '';
+
+        if (consolidated.length === 0) {
+            listEl.innerHTML = `<li style="text-align:center; color:#888; padding:24px 0;">Nenhum apostador cadastrado.</li>`;
+        } else {
+            consolidated.forEach((item, idx) => {
+                const isAllPaid = item.quotas > 0 && item.paidQuotas === item.quotas;
+                const li = document.createElement('li');
+                li.className = 'consolidated-item';
+                const safeName = escapeHtml(item.name);
+                const jsName = item.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                li.innerHTML = `
+                    <span class="consolidated-name">
+                        <strong>${idx + 1}.</strong>
+                        <a href="javascript:void(0)" class="name-dream-link" onclick="openDreamModal('${jsName}')">${safeName}</a>
+                    </span>
+                    <span class="consolidated-right">
+                        ${isAllPaid ? '<span class="pg-badge">PG</span>' : ''}
+                        <span class="quota-pill">${item.quotas} ${item.quotas === 1 ? 'cota' : 'cotas'}</span>
+                    </span>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        const totalQuotas = participants.length;
+        const paidQuotas = participants.filter(p => p.paid).length;
+        const avgPrize = totalQuotas > 0 ? (config.prize / totalQuotas) : 0;
+
+        document.getElementById('distinct-names-count').textContent = `${consolidated.length} ${consolidated.length === 1 ? 'nome' : 'nomes'}`;
+        document.getElementById('total-participants-count').textContent = `Total de Cotas: ${totalQuotas}`;
+        document.getElementById('paid-quotas-count').textContent = paidQuotas;
+        document.getElementById('total-paid-value').textContent = formatCurrency(paidQuotas * config.cota);
+        document.getElementById('avg-prize-value').textContent = formatCurrency(avgPrize);
+    }
+
+    function switchAdminTab(tabId) {
+        document.querySelectorAll('.admin-badge-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll('.admin-badge-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === tabId);
+        });
+    }
+
+    function renderAdminCrudList() {
+        const listEl = document.getElementById('admin-crud-list');
+        document.getElementById('admin-total-rows').textContent = `${participants.length} cotas`;
+        listEl.innerHTML = '';
+
+        if (participants.length === 0) {
+            listEl.innerHTML = `<li style="text-align:center; color:#888; padding:18px 0;">Nenhum registro cadastrado.</li>`;
+            return;
+        }
+
+        const sortedEntries = participants
+            .map((p, idx) => ({ p, idx }))
+            .sort((a, b) => a.p.name.localeCompare(b.p.name, 'pt-BR', { sensitivity: 'base' }) || (a.idx - b.idx));
+
+        sortedEntries.forEach(({ p, idx }, pos) => {
+            const li = document.createElement('li');
+            li.className = 'admin-crud-item';
+            li.onclick = () => openEditModalDirect(idx);
+            li.innerHTML = `
+                <div class="admin-item-left">
+                    <input type="checkbox" class="bulk-flag" data-index="${idx}" onclick="event.stopPropagation()">
+                    <span><strong>${pos + 1}.</strong> ${escapeHtml(p.name)}</span>
+                </div>
+                <div class="admin-item-actions" onclick="event.stopPropagation()">
+                    <button type="button" class="status-badge ${p.paid ? 'status-paid' : 'status-pending'}" onclick="togglePaidDirect(${idx})">
+                        ${p.paid ? 'PAGO' : 'PENDENTE'}
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="deleteByIndexDirect(${idx})">Excluir</button>
+                </div>
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function togglePaidDirect(index) {
+        participants[index].paid = !participants[index].paid;
+        saveData();
+        renderConsolidatedList();
+        renderAdminCrudList();
+    }
+
+    function deleteByIndexDirect(index) {
+        if (confirm(`Excluir "${participants[index].name}"?`)) {
+            participants.splice(index, 1);
+            saveData();
+            renderConsolidatedList();
+            renderAdminCrudList();
+        }
+    }
+
+    function adminCreateParticipant() {
+        const input = document.getElementById('admin-new-name');
+        const paidCheck = document.getElementById('admin-new-paid');
+        const name = input.value.trim();
+        if (!name) return alert('Informe um nome.');
+        participants.push({ name, paid: paidCheck.checked });
+        saveData();
+        input.value = '';
+        renderConsolidatedList();
+        renderAdminCrudList();
+    }
+
+    function generateConsolidatedPreview() {
+        const consolidated = getConsolidatedList();
+        const lines = consolidated.map((item, idx) =>
+            `${idx + 1}. ${item.name} - ${item.quotas} ${item.quotas === 1 ? 'cota' : 'cotas'} (Pagas: ${item.paidQuotas}/${item.quotas})`
+        );
+        document.getElementById('consolidated-output').textContent = lines.join('\n') || 'Lista vazia.';
+        document.getElementById('consolidated-preview-box').style.display = 'block';
+    }
+
+    function copyConsolidatedPreview() {
+        const text = document.getElementById('consolidated-output').textContent;
+        if (text) navigator.clipboard?.writeText(text).then(() => alert('Lista consolidada copiada!'));
+    }
+
+    function triggerFunBadge() {
+        if (!config.showBadge) return;
+        const popup = document.getElementById('badge-popup');
+        popup.textContent = config.badgeText;
+        popup.style.display = 'block';
+        if (badgeTimer) clearTimeout(badgeTimer);
+        badgeTimer = setTimeout(() => { popup.style.display = 'none'; }, 4000);
+    }
+
+    function openAuthModal(type, targetIndex = null) {
+        pendingAction = { type, targetIndex };
+        document.getElementById('admin-password').value = '';
+        document.getElementById('auth-modal').style.display = 'flex';
+        setTimeout(() => document.getElementById('admin-password').focus(), 100);
+    }
+
+    function verifyPassword() {
+        if (document.getElementById('admin-password').value === ADMIN_PASS) {
+            closeModal('auth-modal');
+            if (pendingAction?.type === 'general') openAdminPanel();
+            else if (pendingAction?.type === 'item') openEditModalDirect(pendingAction.targetIndex);
+        } else {
+            alert('Senha incorreta!');
+        }
+    }
+
+    document.getElementById('admin-password').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') verifyPassword();
+    });
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+        focusNameInput();
+    }
+
+    function openAdminPanel() {
+        document.getElementById('cfg-title').value = config.title;
+        document.getElementById('cfg-date').value = config.date;
+        document.getElementById('cfg-pix').value = config.pix;
+        document.getElementById('cfg-cota').value = config.cota.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        document.getElementById('cfg-prize').value = config.prize.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        document.getElementById('cfg-badge-enable').checked = config.showBadge;
+        document.getElementById('cfg-badge-text').value = config.badgeText;
+        document.getElementById('consolidated-preview-box').style.display = 'none';
+        switchAdminTab('tab-geral');
+        renderAdminCrudList();
+        document.getElementById('admin-panel-modal').style.display = 'flex';
+    }
+
+    function saveConfig() {
+        config.title = document.getElementById('cfg-title').value.trim() || config.title;
+        config.date = document.getElementById('cfg-date').value.trim() || config.date;
+        config.pix = document.getElementById('cfg-pix').value.trim() || config.pix;
+        config.cota = parseCurrencyValue(document.getElementById('cfg-cota').value) || config.cota;
+        config.prize = parseCurrencyValue(document.getElementById('cfg-prize').value) || config.prize;
+        config.showBadge = document.getElementById('cfg-badge-enable').checked;
+        config.badgeText = document.getElementById('cfg-badge-text').value;
+        saveConfigData();
+        updateConfigDisplay();
+        renderConsolidatedList();
+        alert('Configurações salvas!');
+    }
+
+    function openEditModalDirect(index) {
+        selectedIndex = index;
+        const p = participants[index];
+        document.getElementById('edit-modal-title').textContent = `Editar Cota #${index + 1}`;
+        document.getElementById('edit-name-input').value = p.name;
+        document.getElementById('edit-paid-checkbox').checked = p.paid;
+        document.getElementById('edit-modal').style.display = 'flex';
+    }
+
+    function saveEditParticipant() {
+        if (selectedIndex === null) return;
+        const newName = document.getElementById('edit-name-input').value.trim();
+        if (!newName) return alert('O nome não pode ficar vazio.');
+        participants[selectedIndex].name = newName;
+        participants[selectedIndex].paid = document.getElementById('edit-paid-checkbox').checked;
+        saveData();
+        renderConsolidatedList();
+        renderAdminCrudList();
+        closeModal('edit-modal');
+    }
+
+    function deleteCurrentParticipant() {
+        if (selectedIndex !== null && confirm('Excluir esta cota?')) {
+            participants.splice(selectedIndex, 1);
+            saveData();
+            renderConsolidatedList();
+            renderAdminCrudList();
+            closeModal('edit-modal');
+        }
+    }
+
+    function markSelectedAsPaid() {
+        const checkboxes = document.querySelectorAll('.bulk-flag:checked');
+        if (!checkboxes.length) return alert('Selecione ao menos um cadastro com flag.');
+        checkboxes.forEach(cb => { participants[cb.dataset.index].paid = true; });
+        saveData();
+        renderConsolidatedList();
+        renderAdminCrudList();
+    }
+
+    function markAllAsPaid() {
+        if (confirm('Marcar TODOS como PAGO?')) {
+            participants.forEach(p => p.paid = true);
+            saveData();
+            renderConsolidatedList();
+            renderAdminCrudList();
+        }
+    }
+
+    function deleteSelectedParticipants() {
+        const checkboxes = document.querySelectorAll('.bulk-flag:checked');
+        if (!checkboxes.length) return alert('Selecione ao menos um cadastro com flag.');
+        if (confirm(`Excluir os ${checkboxes.length} cadastro(s) selecionado(s)?`)) {
+            const indexes = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index, 10)).sort((a, b) => b - a);
+            indexes.forEach(idx => participants.splice(idx, 1));
+            saveData();
+            renderConsolidatedList();
+            renderAdminCrudList();
+        }
+    }
+
+    function deleteAllParticipants() {
+        if (!participants.length) return alert('A lista já está vazia.');
+        if (confirm('⚠️ Excluir TODOS os cadastros?') && confirm('🚨 Confirmação final: apagar tudo permanentemente?')) {
+            participants = [];
+            saveData();
+            renderConsolidatedList();
+            renderAdminCrudList();
+        }
+    }
+
+    function printPDF(consolidatedMode) {
+        const totalQuotas = participants.length;
+        const paidQuotas = participants.filter(p => p.paid).length;
+        const totalPaid = paidQuotas * config.cota;
+        const totalPending = (totalQuotas - paidQuotas) * config.cota;
+        const avgPrize = totalQuotas > 0 ? (config.prize / totalQuotas) : 0;
+        const consolidated = getConsolidatedList();
+
+        const printWindow = window.open('', '_blank');
+        const rowsHtml = consolidatedMode
+            ? (consolidated.length ? consolidated.map((item, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(item.name)}</td><td style="text-align:center;">${item.quotas}</td></tr>`).join('')
+                : `<tr><td colspan="3" style="text-align:center;">Nenhum registro.</td></tr>`)
+            : (participants.length ? participants.map((p, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(p.name)}</td><td style="text-align:center;" class="${p.paid ? 'paid' : 'pending'}">${p.paid ? 'PAGO' : 'PENDENTE'}</td></tr>`).join('')
+                : `<tr><td colspan="3" style="text-align:center;">Nenhum registro.</td></tr>`);
+
+        printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>${escapeHtml(config.title)} - Relatório</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
+                .header { border-bottom: 2px solid #0038a8; padding-bottom: 10px; margin-bottom: 15px; }
+                .header h1 { margin: 0; color: #0038a8; font-size: 22px; }
+                table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+                th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+                th { background-color: #0038a8; color: white; }
+                .paid { color: #2e7d32; font-weight: bold; }
+                .pending { color: #d32f2f; font-weight: bold; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>${escapeHtml(config.title)} (${consolidatedMode ? 'Lista Consolidada' : 'Lista Individual'})</h1>
+                <div>Sorteio: <strong>${escapeHtml(config.date)}</strong> | PIX: <strong>${escapeHtml(config.pix)}</strong></div>
+            </div>
+            <p>
+                Total de Cotas: <strong>${totalQuotas}</strong> |
+                Pagas: <strong class="paid">${paidQuotas}</strong> (${formatCurrency(totalPaid)}) |
+                Pendentes: <strong class="pending">${totalQuotas - paidQuotas}</strong> (${formatCurrency(totalPending)}) |
+                Prêmio/Cota: <strong>${formatCurrency(avgPrize)}</strong>
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Nome</th>
+                        <th style="width:120px; text-align:center;">${consolidatedMode ? 'Qtd. Cotas' : 'Status'}</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+            <script>window.onload = function() { window.print(); }<\/script>
+        </body>
+        </html>`);
+        printWindow.document.close();
+    }
+
+    document.getElementById('participant-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInputElement.value.trim();
+        if (name) {
+            participants.push({ name, paid: false });
+            saveData();
+            renderConsolidatedList();
+            nameInputElement.value = '';
+            focusNameInput();
+            triggerFunBadge();
+        }
+    });
+
+    updateConfigDisplay();
+    saveData();
+    renderConsolidatedList();
+</script>
+
+</body>
+</html>
